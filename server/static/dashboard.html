@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WildGuard | Wildlife Farm Protection AI Dashboard</title>
+<style>
+:root {
+  --bg: #090e17;
+  --panel: #121b2b;
+  --panel-alt: #182438;
+  --border: #23344d;
+  --text: #f0f4fc;
+  --muted: #8b9eb5;
+  --accent: #3b82f6;
+  --green: #10b981;
+  --green-bg: rgba(16, 185, 129, 0.15);
+  --red: #ef4444;
+  --red-bg: rgba(239, 68, 68, 0.18);
+  --amber: #f59e0b;
+  --amber-bg: rgba(245, 158, 11, 0.15);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.header-title h1 {
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header-title h1 span.badge {
+  font-size: 11px;
+  background: #1e3a5f;
+  color: #60a5fa;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.header-title p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.header-badges {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pill {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.pill-dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.pill-dot.amber { background: var(--amber); }
+.pill-dot.red { background: var(--red); }
+
+main {
+  max-width: 1350px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+/* Hardware status alert banner */
+.hardware-banner {
+  background: #1b263b;
+  border: 1px solid #334968;
+  border-left: 4px solid var(--amber);
+  border-radius: 8px;
+  padding: 12px 18px;
+  margin-bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+}
+.hardware-banner strong { color: #fbbf24; }
+.hardware-banner .subtext { color: var(--muted); }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.panel-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Tabs */
+.tab-row {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tab-btn.active {
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* Upload & Dropzone */
+.dropzone {
+  border: 2px dashed #324765;
+  border-radius: 10px;
+  padding: 24px;
+  text-align: center;
+  background: #0f1724;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.dropzone:hover {
+  border-color: var(--accent);
+}
+.dropzone p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+/* Buttons */
+.btn {
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn:hover { background: #23354f; }
+.btn-primary {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+.btn-primary:hover { background: #1d4ed8; }
+.btn-danger {
+  background: #7f1d1d;
+  border-color: #991b1b;
+}
+
+/* Sample image pills */
+.samples-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.sample-card {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.sample-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.sample-card span.animal-name {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  margin-top: 4px;
+}
+
+/* Image preview */
+.preview-box {
+  width: 100%;
+  aspect-ratio: 4/3;
+  background: #080d14;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.preview-box img, .preview-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.preview-box .placeholder-text {
+  color: #455a79;
+  font-size: 13px;
+}
+.preview-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(11, 18, 30, 0.85);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+/* Alert Box */
+.alert-card {
+  padding: 16px 20px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.alert-card.danger {
+  background: var(--red-bg);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+.alert-card.safe {
+  background: var(--green-bg);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #a7f3d0;
+}
+.alert-card.neutral {
+  background: var(--panel-alt);
+  border-color: var(--border);
+  color: var(--muted);
+}
+.alert-icon {
+  font-size: 26px;
+  line-height: 1;
+}
+.alert-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+.alert-desc {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+/* Prediction Output */
+.prediction-display {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.prediction-main {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+}
+.prediction-conf {
+  font-size: 20px;
+  font-weight: 600;
+  color: #60a5fa;
+}
+
+/* Probabilities Bars */
+.prob-row {
+  margin-bottom: 8px;
+}
+.prob-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.prob-bar-bg {
+  width: 100%;
+  height: 7px;
+  background: #1c2738;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.prob-bar-fill {
+  height: 100%;
+  background: #3b82f6;
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+.prob-bar-fill.target {
+  background: #ef4444;
+}
+
+/* Metrics Row */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+.stat-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+}
+.stat-box small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.stat-box strong {
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 2px;
+  display: block;
+}
+
+/* Events Table */
+.events-table-wrapper {
+  overflow-x: auto;
+  max-height: 320px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th {
+  text-align: left;
+  padding: 10px;
+  color: var(--muted);
+  font-weight: 500;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+td {
+  padding: 10px;
+  border-bottom: 1px solid #1c2738;
+  white-space: nowrap;
+}
+tr:hover { background: rgba(255, 255, 255, 0.02); }
+.badge-alert {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-alert.yes { background: #7f1d1d; color: #fca5a5; }
+.badge-alert.no { background: #064e3b; color: #a7f3d0; }
+
+footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: 30px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <h1>
+      WildGuard <span style="color:#3b82f6">IoT</span>
+      <span class="badge">MobileNetV2 Transfer Learning</span>
+    </h1>
+    <p>AI-Powered Wildlife Farm Protection System &mdash; Inference & Monitoring Console</p>
+  </div>
+  <div class="header-badges">
+    <div class="pill" id="pill-api">
+      <span class="pill-dot amber" id="api-dot"></span>
+      <span id="api-text">Checking API...</span>
+    </div>
+    <div class="pill" id="pill-cam">
+      <span class="pill-dot amber" id="cam-dot"></span>
+      <span id="cam-text">Camera: Simulated / Offline</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Non-fabricated hardware disclaimer banner -->
+  <div class="hardware-banner">
+    <div>
+      <strong>Mode: Software Prototype &amp; Evaluation</strong> &mdash;
+      <span class="subtext">Physical ESP32-CAM connection is scheduled for hardware integration. Live stream and buzzer signals below are simulated for software verification.</span>
+    </div>
+    <div>
+      <span style="font-size:11px; background:#243650; padding:4px 8px; border-radius:4px;">ESP32-CAM: Offline</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Left Column: Input and Preview -->
+    <section>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Inference Input</span>
+          <span style="font-size:12px; color:var(--muted)">Saved Image &amp; Camera Testing</span>
+        </div>
+
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchTab('upload')">Upload Image</button>
+          <button class="tab-btn" onclick="switchTab('samples')">One-Click Samples</button>
+          <button class="tab-btn" onclick="switchTab('espcam')">&#128247; ESP32-CAM Feed</button>
+          <button class="tab-btn" onclick="switchTab('webcam')">Laptop Webcam</button>
+        </div>
+
+        <!-- Tab 1: File Upload -->
+        <div id="tab-upload">
+          <div class="dropzone" onclick="$('file-input').click()">
+            <svg width="32" height="32" fill="none" stroke="#60a5fa" stroke-width="2" viewBox="0 0 24 24" style="margin:auto; display:block">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <div style="font-weight:600; margin-top:8px;">Choose or drop an image file</div>
+            <p>Supports JPEG and PNG formats (max 16 MB)</p>
+            <input type="file" id="file-input" accept="image/jpeg,image/png" style="display:none" onchange="handleFileSelected(event)">
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+            <span id="selected-file-label" style="font-size:12px; color:var(--muted)">No file chosen</span>
+            <button class="btn btn-primary" id="btn-upload-predict" disabled onclick="uploadSelectedFile()">Run Prediction</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: One-Click Samples -->
+        <div id="tab-samples" style="display:none">
+          <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Select a verified held-out test sample to test instant classification:</p>
+          <div class="samples-grid" id="samples-container">
+            <div class="sample-card" onclick="testSample('leopard.jpg')">
+              <span class="animal-name">&#128006; Leopard</span>
+            </div>
+            <div class="sample-card" onclick="testSample('wild_boar.jpg')">
+              <span class="animal-name">&#128023; Wild Boar</span>
+            </div>
+            <div class="sample-card" onclick="testSample('monkey.jpg')">
+              <span class="animal-name">&#128018; Monkey</span>
+            </div>
+            <div class="sample-card" onclick="testSample('elephant.jpg')">
+              <span class="animal-name">&#128024; Elephant</span>
+            </div>
+            <div class="sample-card" onclick="testSample('empty.jpg')">
+              <span class="animal-name">&#127793; Empty Field</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: ESP32-CAM Feed -->
+        <div id="tab-espcam" style="display:none">
+          <div style="background:var(--panel-alt); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:12px;">
+            <div style="font-weight:600; font-size:13px; color:#60a5fa; margin-bottom:4px;">&#128225; Push Mode (Active Motion Trigger)</div>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:6px;">
+              Your ESP32-CAM pushes frames directly via HTTP POST to:
+            </p>
+            <div style="font-family:monospace; background:#080d14; padding:6px 10px; border-radius:6px; font-size:12px; color:#a7f3d0; user-select:all;">
+              http://YOUR-LAPTOP-IP:5000/predict
+            </div>
+            <p style="font-size:11px; color:var(--muted); margin-top:6px;">
+              When the PIR detects motion, the camera sends a frame. The dashboard updates automatically.
+            </p>
+          </div>
+
+          <div style="background:var(--panel-alt); border:1px solid var(--border); border-radius:8px; padding:14px;">
+            <div style="font-weight:600; font-size:13px; color:#f59e0b; margin-bottom:4px;">&#128260; Pull Mode (IP Camera Fetch)</div>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+              If your ESP32-CAM hosts a web server, enter its IP address to fetch and classify frames directly:
+            </p>
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <input type="text" id="espcam-url" placeholder="http://10.189.162.X/capture" style="flex:1; background:#080d14; border:1px solid var(--border); border-radius:6px; color:var(--text); padding:8px 10px; font-size:13px;">
+              <button class="btn btn-primary" id="btn-fetch-cam" onclick="fetchCamFrame()">Fetch &amp; Detect</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
+                <input type="checkbox" id="espcam-auto-poll" onchange="toggleCamAutoPoll()"> Auto-Poll every 3 seconds
+              </label>
+              <span id="espcam-fetch-status" style="font-size:11px; color:var(--muted)"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Webcam Demo -->
+        <div id="tab-webcam" style="display:none">
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+            Simulate an edge camera using your laptop camera. Frames are captured and sent to <code>/predict</code>.
+          </p>
+          <div class="preview-box" style="margin-bottom:10px;">
+            <video id="webcam-video" autoplay muted playsinline></video>
+            <div id="webcam-placeholder" class="placeholder-text">Camera not started</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" id="btn-cam-start" onclick="startWebcam()">Start Webcam</button>
+            <button class="btn" id="btn-cam-stop" disabled onclick="stopWebcam()">Stop</button>
+            <button class="btn btn-primary" id="btn-cam-detect" disabled onclick="captureWebcamFrame()">Detect Now</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Latest Processed Image Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Latest Processed Image</span>
+          <span id="preview-timestamp" style="font-size:12px; color:var(--muted)">No image yet</span>
+        </div>
+        <div class="preview-box">
+          <span class="preview-tag" id="preview-source">Source: Idle</span>
+          <img id="latest-image-preview" src="/static/uploads/latest.jpg" onerror="this.style.display='none'; $('placeholder-box').style.display='block';" onload="this.style.display='block'; $('placeholder-box').style.display='none';">
+          <div id="placeholder-box" class="placeholder-text">No detection frame processed yet</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: AI Output & Stats -->
+    <section>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Classification Output</span>
+          <span style="font-size:11px; background:#1b283d; padding:3px 8px; border-radius:4px; color:#60a5fa">Threshold: 70%</span>
+        </div>
+
+        <!-- Alert Banner -->
+        <div class="alert-card neutral" id="alert-card">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="alert-icon" id="alert-icon">&#9679;</div>
+            <div>
+              <div class="alert-title" id="alert-title">Awaiting Input</div>
+              <div class="alert-desc" id="alert-desc">Upload or trigger a sample image to classify.</div>
+            </div>
+          </div>
+          <div id="buzzer-badge" style="font-size:11px; font-weight:700; padding:4px 8px; border-radius:4px; background:rgba(0,0,0,0.3);">
+            BUZZER: SILENT
+          </div>
+        </div>
+
+        <div class="prediction-display">
+          <div class="prediction-main" id="pred-class">&mdash;</div>
+          <div class="prediction-conf" id="pred-conf">0.00%</div>
+        </div>
+
+        <!-- Per-Class Probabilities -->
+        <div style="margin-top:16px;">
+          <div style="font-size:12px; font-weight:600; color:var(--muted); margin-bottom:10px;">Class Probabilities Breakdown</div>
+          <div id="probabilities-container">
+            <div class="prob-row">
+              <div class="prob-label"><span>Leopard (Target)</span><span id="prob-leopard">0.0%</span></div>
+              <div class="prob-bar-bg"><div class="prob-bar-fill target" id="bar-leopard" style="width:0%"></div></div>
+            </div>
+            <div class="prob-row">
+              <div class="prob-label"><span>Wild Boar (Target)</span><span id="prob-wild_boar">0.0%</span></div>
+              <div class="prob-bar-bg"><div class="prob-bar-fill target" id="bar-wild_boar" style="width:0%"></div></div>
+            </div>
+            <div class="prob-row">
+              <div class="prob-label"><span>Monkey (Target)</span><span id="prob-monkey">0.0%</span></div>
+              <div class="prob-bar-bg"><div class="prob-bar-fill target" id="bar-monkey" style="width:0%"></div></div>
+            </div>
+            <div class="prob-row">
+              <div class="prob-label"><span>Elephant (Target)</span><span id="prob-elephant">0.0%</span></div>
+              <div class="prob-bar-bg"><div class="prob-bar-fill target" id="bar-elephant" style="width:0%"></div></div>
+            </div>
+            <div class="prob-row">
+              <div class="prob-label"><span>Empty Field (Non-target)</span><span id="prob-empty">0.0%</span></div>
+              <div class="prob-bar-bg"><div class="prob-bar-fill" id="bar-empty" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+          <div class="stat-box">
+            <small>Total Inferences</small>
+            <strong id="stat-total">0</strong>
+          </div>
+          <div class="stat-box">
+            <small>Alerts Triggered</small>
+            <strong id="stat-alerts" style="color:var(--red)">0</strong>
+          </div>
+          <div class="stat-box">
+            <small>Held-out Test Acc.</small>
+            <strong style="color:var(--green)">96.67%</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Links to Model Evaluation Reports -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Model Evaluation &amp; Diagnostics</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+          Trained MobileNetV2 evaluated on held-out test split (30 verified public images across 5 classes).
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn" href="/models/confusion_matrix.png" target="_blank" style="text-decoration:none;">View Confusion Matrix</a>
+          <a class="btn" href="/models/training_history.png" target="_blank" style="text-decoration:none;">View Training Curves</a>
+          <a class="btn" href="/models/evaluation_metrics.json" target="_blank" style="text-decoration:none;">View Metrics JSON</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Detection History Panel -->
+  <div class="panel" style="margin-top:10px;">
+    <div class="panel-header">
+      <span class="panel-title">Detection Events History</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="fetchEvents()">Refresh</button>
+        <button class="btn btn-danger" onclick="clearEvents()">Clear History</button>
+      </div>
+    </div>
+    <div class="events-table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Timestamp</th>
+            <th>Source</th>
+            <th>Classification</th>
+            <th>Confidence</th>
+            <th>Alert Triggered</th>
+          </tr>
+        </thead>
+        <tbody id="events-tbody">
+          <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:20px;">No events recorded yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer>
+  WildGuard IoT Project &mdash; Software Inference Backend &amp; Monitoring Console &mdash; MobileNetV2 Architecture
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let selectedFile = null;
+let webcamStream = null;
+let alertCount = 0;
+let lastSeenEventId = 0;
+let camPollInterval = null;
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  ['upload', 'samples', 'espcam', 'webcam'].forEach(tab => {
+    $('tab-' + tab).style.display = (tab === name) ? 'block' : 'none';
+  });
+  event.target.classList.add('active');
+  if (name !== 'webcam' && webcamStream) {
+    stopWebcam();
+  }
+}
+
+function handleFileSelected(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  selectedFile = file;
+  $('selected-file-label').textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+  $('btn-upload-predict').disabled = false;
+}
+
+async function uploadSelectedFile() {
+  if (!selectedFile) return;
+  $('btn-upload-predict').disabled = true;
+  $('btn-upload-predict').textContent = 'Predicting...';
+
+  const formData = new FormData();
+  formData.append('image', selectedFile);
+
+  try {
+    const res = await fetch('/predict', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Server error');
+    displayResult(data);
+    fetchEvents();
+  } catch (err) {
+    alert('Prediction failed: ' + err.message);
+  } finally {
+    $('btn-upload-predict').disabled = false;
+    $('btn-upload-predict').textContent = 'Run Prediction';
+  }
+}
+
+async function testSample(filename) {
+  try {
+    const res = await fetch('/api/test-sample', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Error testing sample');
+    displayResult(data);
+    fetchEvents();
+  } catch (err) {
+    alert('Sample test failed: ' + err.message);
+  }
+}
+
+function displayResult(data) {
+  const label = data.prediction || 'unknown';
+  const conf = Number(data.confidence || 0);
+  const alert = data.alert === true;
+
+  $('pred-class').textContent = label.replace('_', ' ');
+  $('pred-conf').textContent = (conf * 100).toFixed(2) + '%';
+
+  const alertCard = $('alert-card');
+  const alertTitle = $('alert-title');
+  const alertDesc = $('alert-desc');
+  const alertIcon = $('alert-icon');
+  const buzzerBadge = $('buzzer-badge');
+
+  if (alert) {
+    alertCount++;
+    $('stat-alerts').textContent = alertCount;
+    alertCard.className = 'alert-card danger';
+    alertIcon.textContent = '\u26A0';
+    alertTitle.textContent = 'DANGER: TARGET ANIMAL DETECTED';
+    alertDesc.textContent = `High-confidence detection for ${label.toUpperCase()}. Automated deterrent alert initiated.`;
+    buzzerBadge.textContent = 'BUZZER: ACTIVE (BEEP)';
+    buzzerBadge.style.background = '#ef4444';
+  } else if (label === 'empty') {
+    alertCard.className = 'alert-card safe';
+    alertIcon.textContent = '\u2714';
+    alertTitle.textContent = 'FARM PERIMETER CLEAR';
+    alertDesc.textContent = 'Scene classified as empty farmland. No wildlife intrusion detected.';
+    buzzerBadge.textContent = 'BUZZER: SILENT';
+    buzzerBadge.style.background = '#065f46';
+  } else {
+    alertCard.className = 'alert-card neutral';
+    alertIcon.textContent = '\u2139';
+    alertTitle.textContent = 'NON-TARGET / UNCERTAIN';
+    alertDesc.textContent = 'Confidence below threshold or non-target subject.';
+    buzzerBadge.textContent = 'BUZZER: SILENT';
+    buzzerBadge.style.background = 'rgba(0,0,0,0.3)';
+  }
+
+  // Update probabilities bars
+  if (data.probabilities) {
+    for (const [cls, prob] of Object.entries(data.probabilities)) {
+      const pVal = (Number(prob) * 100).toFixed(1);
+      const textElem = $('prob-' + cls);
+      const barElem = $('bar-' + cls);
+      if (textElem) textElem.textContent = pVal + '%';
+      if (barElem) barElem.style.width = pVal + '%';
+    }
+  }
+
+  // Update latest preview
+  const imgElem = $('latest-image-preview');
+  imgElem.src = '/static/uploads/latest.jpg?t=' + new Date().getTime();
+  imgElem.style.display = 'block';
+  $('placeholder-box').style.display = 'none';
+  $('preview-timestamp').textContent = data.timestamp || new Date().toLocaleTimeString();
+  $('preview-source').textContent = 'Source: ' + (data.source || 'Upload');
+
+  // Increment total stats
+  const total = Number($('stat-total').textContent) + 1;
+  $('stat-total').textContent = total;
+}
+
+async function checkStatus() {
+  try {
+    const res = await fetch('/health');
+    const data = await res.json();
+    if (res.ok && data.status === 'ok') {
+      $('api-dot').className = 'pill-dot green';
+      $('api-text').textContent = 'API Online (MobileNetV2)';
+    } else {
+      $('api-dot').className = 'pill-dot red';
+      $('api-text').textContent = 'API Error';
+    }
+
+    const hw = data.hardware_status || {};
+    if (hw.physical_esp32_connected) {
+      $('cam-dot').className = 'pill-dot green';
+      $('cam-text').textContent = 'ESP32-CAM: Online';
+    } else {
+      $('cam-dot').className = 'pill-dot amber';
+      $('cam-text').textContent = 'Camera: Simulated / Offline';
+    }
+
+    if (data.latest_event && data.latest_event.id !== lastSeenEventId) {
+      lastSeenEventId = data.latest_event.id;
+      displayResult(data.latest_event);
+      fetchEvents();
+    }
+  } catch (e) {
+    $('api-dot').className = 'pill-dot red';
+    $('api-text').textContent = 'API Offline';
+  }
+}
+
+async function fetchEvents() {
+  try {
+    const res = await fetch('/api/events');
+    const data = await res.json();
+    const tbody = $('events-tbody');
+    tbody.innerHTML = '';
+
+    if (!data.events || data.events.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:20px;">No events recorded yet.</td></tr>';
+      return;
+    }
+
+    data.events.forEach(ev => {
+      const tr = document.createElement('tr');
+      const isAlert = ev.alert === true;
+      tr.innerHTML = `
+        <td>#${ev.id}</td>
+        <td>${ev.timestamp}</td>
+        <td><span style="font-size:11px; color:var(--muted);">${ev.source}</span></td>
+        <td><strong style="text-transform:capitalize;">${ev.prediction.replace('_', ' ')}</strong></td>
+        <td>${(ev.confidence * 100).toFixed(1)}%</td>
+        <td><span class="badge-alert ${isAlert ? 'yes' : 'no'}">${isAlert ? 'ALERT TRIGGERED' : 'No Alert'}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (e) {
+    console.error('Error fetching events:', e);
+  }
+}
+
+async function clearEvents() {
+  if (!confirm('Clear all event history?')) return;
+  try {
+    await fetch('/api/events/clear', { method: 'POST' });
+    fetchEvents();
+  } catch (e) {
+    alert('Error clearing events: ' + e);
+  }
+}
+
+// Laptop Webcam simulation functions
+async function startWebcam() {
+  try {
+    webcamStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    const video = $('webcam-video');
+    video.srcObject = webcamStream;
+    $('webcam-placeholder').style.display = 'none';
+    $('btn-cam-start').disabled = true;
+    $('btn-cam-stop').disabled = false;
+    $('btn-cam-detect').disabled = false;
+  } catch (err) {
+    alert('Webcam access error: ' + err.message);
+  }
+}
+
+function stopWebcam() {
+  if (webcamStream) {
+    webcamStream.getTracks().forEach(t => t.stop());
+    webcamStream = null;
+  }
+  $('webcam-video').srcObject = null;
+  $('webcam-placeholder').style.display = 'block';
+  $('btn-cam-start').disabled = false;
+  $('btn-cam-stop').disabled = true;
+  $('btn-cam-detect').disabled = true;
+}
+
+async function captureWebcamFrame() {
+  const video = $('webcam-video');
+  if (!webcamStream || video.readyState < 2) return;
+  $('btn-cam-detect').disabled = true;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth || 640;
+  canvas.height = video.videoHeight || 480;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+
+  canvas.toBlob(async blob => {
+    const formData = new FormData();
+    formData.append('image', blob, 'webcam.jpg');
+    try {
+      const res = await fetch('/predict', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      displayResult(data);
+      fetchEvents();
+    } catch (e) {
+      alert('Frame inference failed: ' + e.message);
+    } finally {
+      $('btn-cam-detect').disabled = false;
+    }
+  }, 'image/jpeg', 0.85);
+}
+
+async function fetchCamFrame() {
+  const urlInput = $('espcam-url').value.trim();
+  if (!urlInput) {
+    alert('Please enter your ESP32-CAM IP URL (e.g. http://10.189.162.X/capture)');
+    return;
+  }
+  const btn = $('btn-fetch-cam');
+  btn.disabled = true;
+  $('espcam-fetch-status').textContent = 'Fetching...';
+
+  try {
+    const res = await fetch('/api/fetch-cam-frame', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ camera_url: urlInput })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Fetch failed');
+    displayResult(data);
+    fetchEvents();
+    $('espcam-fetch-status').textContent = 'Updated ' + new Date().toLocaleTimeString();
+  } catch (err) {
+    $('espcam-fetch-status').textContent = 'Error: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function toggleCamAutoPoll() {
+  const checked = $('espcam-auto-poll').checked;
+  if (checked) {
+    fetchCamFrame();
+    camPollInterval = setInterval(fetchCamFrame, 3000);
+  } else {
+    if (camPollInterval) clearInterval(camPollInterval);
+    camPollInterval = null;
+  }
+}
+
+// Initial calls
+checkStatus();
+fetchEvents();
+setInterval(checkStatus, 3000); // Check status & ESP32-CAM connection every 3s
+</script>
+</body>
+</html>

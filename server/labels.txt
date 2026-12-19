@@ -1,0 +1,5 @@
+leopard
+wild_boar
+monkey
+elephant
+empty
